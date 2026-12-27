@@ -14,6 +14,7 @@ SELECT
     p.birthday,
     p.height_cm,
     p.weight_lbs,
+    pa.id AS snapshot_id,
     DATE(pa.`date`) AS attribute_date,
     pa.overall_rating,
     pa.potential,
@@ -98,7 +99,7 @@ FROM (
         player_snapshots.*,
         ROW_NUMBER() OVER (
             PARTITION BY player_snapshots.player_api_id
-            ORDER BY player_snapshots.attribute_date DESC
+            ORDER BY player_snapshots.attribute_date DESC, player_snapshots.snapshot_id DESC
         ) AS snapshot_rank
     FROM vw_player_attribute_snapshots AS player_snapshots
 ) AS ranked_players
@@ -112,6 +113,7 @@ SELECT
     t.team_fifa_api_id,
     t.team_long_name,
     t.team_short_name,
+    ta.id AS snapshot_id,
     DATE(ta.`date`) AS attribute_date,
     ta.buildUpPlaySpeed,
     ta.buildUpPlaySpeedClass,
@@ -162,7 +164,7 @@ FROM (
         team_snapshots.*,
         ROW_NUMBER() OVER (
             PARTITION BY team_snapshots.team_api_id
-            ORDER BY team_snapshots.attribute_date DESC
+            ORDER BY team_snapshots.attribute_date DESC, team_snapshots.snapshot_id DESC
         ) AS snapshot_rank
     FROM vw_team_attribute_snapshots AS team_snapshots
 ) AS ranked_teams
