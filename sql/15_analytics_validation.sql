@@ -37,7 +37,7 @@ SELECT
     check_name,
     expected_rows,
     actual_rows,
-    actual_rows - expected_rows AS row_delta,
+    CAST(actual_rows AS SIGNED) - CAST(expected_rows AS SIGNED) AS row_delta,
     CASE
         WHEN expected_rows = actual_rows THEN 'PASS'
         ELSE 'FAIL'
@@ -82,6 +82,23 @@ FROM (
             ) AS team_seasons
         ),
         (SELECT COUNT(*) FROM vw_team_season_standings)
+
+    UNION ALL
+
+    SELECT 'player_snapshots', (SELECT COUNT(*) FROM stg_player_attributes),
+           (SELECT COUNT(*) FROM vw_player_attribute_snapshots)
+    UNION ALL
+    SELECT 'team_snapshots', (SELECT COUNT(*) FROM stg_team_attributes),
+           (SELECT COUNT(*) FROM vw_team_attribute_snapshots)
+    UNION ALL
+    SELECT 'latest_players', (SELECT COUNT(DISTINCT player_api_id) FROM stg_player_attributes),
+           (SELECT COUNT(*) FROM vw_latest_player_attributes)
+    UNION ALL
+    SELECT 'latest_teams', (SELECT COUNT(DISTINCT team_api_id) FROM stg_team_attributes),
+           (SELECT COUNT(*) FROM vw_latest_team_attributes)
+    UNION ALL
+    SELECT 'betting_rows', (SELECT COUNT(*) FROM fact_match),
+           (SELECT COUNT(*) FROM vw_betting_market_summary)
 ) AS row_count_checks;
 
 
