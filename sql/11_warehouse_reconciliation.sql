@@ -10,7 +10,7 @@ SELECT
     table_name,
     staging_rows,
     warehouse_rows,
-    staging_rows - warehouse_rows AS row_delta,
+    CAST(staging_rows AS SIGNED) - CAST(warehouse_rows AS SIGNED) AS row_delta,
     CASE
         WHEN staging_rows = warehouse_rows THEN 'PASS'
         ELSE 'FAIL'
