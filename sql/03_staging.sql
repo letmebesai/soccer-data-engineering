@@ -1,3 +1,5 @@
+USE soccer_dw;
+
 DROP TABLE IF EXISTS stg_country;
 DROP TABLE IF EXISTS stg_league;
 DROP TABLE IF EXISTS stg_team;
